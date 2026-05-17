@@ -5,11 +5,13 @@ require "cmd/outdated"
 require "cmd/shared_examples/args_parse"
 
 RSpec.describe Homebrew::Cmd::Outdated do
+  let(:klass) { Homebrew::Cmd::Outdated }
+
   it_behaves_like "parseable arguments"
 
   it "excludes non-outdated auto-updating casks without --greedy-auto-updates", :cask do
     cask = Cask::CaskLoader.load(cask_path("auto-updates"))
-    cmd = described_class.new([])
+    cmd = klass.new([])
 
     expect(cask).to receive(:outdated?)
       .with(greedy: false, greedy_latest: false, greedy_auto_updates: false)
@@ -19,7 +21,7 @@ RSpec.describe Homebrew::Cmd::Outdated do
 
   it "checks auto-updating casks with --greedy-auto-updates", :cask do
     cask = Cask::CaskLoader.load(cask_path("auto-updates"))
-    cmd = described_class.new(["--greedy-auto-updates"])
+    cmd = klass.new(["--greedy-auto-updates"])
 
     expect(cask).to receive(:outdated?)
       .with(greedy: false, greedy_latest: false, greedy_auto_updates: true)
